@@ -1,0 +1,1 @@
+This wiki is a copy of the [docs](https://github.com/tronyx/organizr-rust/tree/develop/docs) folder, updated with each change to it. To change a page, edit its file there: changes made here are overwritten.
