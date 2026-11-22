@@ -12,6 +12,22 @@ The code is in the log of the container. Each start makes a new code, so read th
 docker logs organizr 2>&1 | grep "set-up code"
 ```
 
+### The container stops with "cannot write to the data folder"
+
+The container runs as the user `65532`, not as root. The log says:
+
+```text
+Error: cannot write to the data folder /config. The user that runs Organizr must be able to write to it.
+```
+
+A folder of the host that you mount as `/config` must belong to that user:
+
+```sh
+sudo chown -R 65532:65532 /path/to/the/folder
+```
+
+A named Docker volume needs nothing. See [Installation](installation#the-data-folder).
+
 ### After a restore or a move, settings with passwords and keys are empty
 
 Organizr seals the stored passwords, tokens and keys with the key in the file `secret.key`. The new container has another key. The log has a line like this one for each value:
@@ -83,7 +99,7 @@ That is intended. The new password from the e-mail works for 24 hours next to th
 
 ### Backup says that I am not authorized
 
-Backups are for an Admin only, because a backup holds the password hashes of every user. A Co-Admin sees a note instead of the backups. Log in with an account of the group Admin. See [Backups](backups).
+Only an Admin or a Co-Admin can use the backups, because a backup holds the password hashes of every user. Log in with an account of one of these groups. See [Backups](backups).
 
 ### My custom CSS does nothing
 
