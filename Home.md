@@ -47,6 +47,7 @@ The [README](https://github.com/tronyx/organizr-rust/blob/develop/README.md) tel
 | [🔖 Bookmarks](bookmark-plugin) | A page of links as coloured tiles, in categories |
 | [💓 Health checks](health-checks-plugin) | Ask your services whether they answer, and tell Healthchecks the result |
 | [🎟️ Invites](invites-plugin) | Give a person access to your Plex server with a code |
+| [📚 Plex Libraries](plex-libraries-plugin) | See and switch the libraries of the Plex server that each shared account sees |
 | [⚡ Speed test](speed-test-plugin) | Measure the connection between a browser and Organizr |
 | [🧩 Extensions](extensions) | Programs of other authors, which run in a sandbox |
 
@@ -62,7 +63,7 @@ The [README](https://github.com/tronyx/organizr-rust/blob/develop/README.md) tel
 
 | Page | Contents |
 | --- | --- |
-| [🏗️ Architecture](architecture) | The design of the rewrite, and the parts of PHP Organizr that are not built yet |
+| [🏗️ Architecture](architecture) | The design of the rewrite, and the order in which it was built |
 | [🔍 Audit of PHP Organizr](audit) | What PHP Organizr does, route by route, as the rewrite found it |
 | [↔️ Deviations](deviations) | Every place where this version answers differently from PHP Organizr, and why |
 | [📚 Stack research](stack-research) | How the libraries of the rewrite were chosen |
