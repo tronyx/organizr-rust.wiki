@@ -14,7 +14,7 @@ The [README](https://github.com/tronyx/organizr-rust/blob/develop/README.md) tel
 | [🚚 Importing](importing) | How to move the users, tabs, settings and pictures of a PHP install into a new install |
 | [🔐 Secrets](secrets) | How Organizr seals the API keys and passwords that it stores, and the key that it uses |
 | [💾 Backups](backups) | How to make, download and restore a backup, also on a schedule |
-| [🎨 Appearance](appearance) | Themes, colours, custom CSS and JavaScript, and the icons of the page |
+| [🎨 Appearance](appearance) | Themes, colors, custom CSS and JavaScript, and the icons of the page |
 | [🖌️ Custom CSS](custom-css) | The CSS variables and classes to use, and how to change CSS written for PHP |
 | [🏠 Homepage](homepage) | The items of the homepage, their settings, and how to test the connections |
 | [📡 Checking your services](checking-your-services) | The `organizr check` command, which asks your services what Organizr asks them |
@@ -44,7 +44,7 @@ The [README](https://github.com/tronyx/organizr-rust/blob/develop/README.md) tel
 
 | Page | Contents |
 | --- | --- |
-| [🔖 Bookmarks](bookmark-plugin) | A page of links as coloured tiles, in categories |
+| [🔖 Bookmarks](bookmark-plugin) | A page of links as colored tiles, in categories |
 | [💓 Health checks](health-checks-plugin) | Ask your services whether they answer, and tell Healthchecks the result |
 | [🎟️ Invites](invites-plugin) | Give a person access to your Plex server with a code |
 | [📚 Plex Libraries](plex-libraries-plugin) | See and switch the libraries of the Plex server that each shared account sees |
@@ -67,4 +67,4 @@ The [README](https://github.com/tronyx/organizr-rust/blob/develop/README.md) tel
 | [🔍 Audit of PHP Organizr](audit) | What PHP Organizr does, route by route, as the rewrite found it |
 | [↔️ Deviations](deviations) | Every place where this version answers differently from PHP Organizr, and why |
 | [📚 Stack research](stack-research) | How the libraries of the rewrite were chosen |
-| [🖼️ Third-party assets](third-party-assets) | The pictures and icons of other projects that the image holds, and their licences |
+| [🖼️ Third-party assets](third-party-assets) | The pictures and icons of other projects that the image holds, and their licenses |
