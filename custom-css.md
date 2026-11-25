@@ -2,7 +2,7 @@
 
 This version of Organizr builds its pages differently from PHP Organizr. Custom CSS written for PHP aims at PHP's ids and classes, such as `#allHealthChecks` or `.white-box`, and those names are not on these pages. This page lists the names that you can use instead, and shows how to change a PHP rule into a rule for this version.
 
-You enter custom CSS in **Settings**, **Customize**, **Appearance**, **Custom CSS**. [Appearance](appearance) tells you how the page loads it.
+You enter custom CSS in **Settings**, **Customize**, **Appearance**, section **Custom code**, field **Custom CSS**. [Appearance](appearance) tells you how the page loads it.
 
 ## The names you can rely on
 
@@ -23,7 +23,7 @@ Most custom CSS only changes colors. A CSS variable changes a color everywhere i
 
 ### The colors of the theme
 
-Each theme sets these. On the OG Organizr layout, the colors in the settings group **Style & Themes** set some of them too. A modern theme sets its own colors, so those settings do not change them. Your custom CSS comes after the theme, so your variables win on both layouts.
+Each theme sets these. On the OG Organizr layout, the colors in the settings section **Style & Themes** set some of them too. A modern theme sets its own colors, so those settings do not change them. Your custom CSS comes after the theme, so your variables win on both layouts.
 
 | Variable | What it colors |
 |---|---|
@@ -208,7 +208,8 @@ The modern layout uses these same classes, so a rule for them applies on both la
 | `.m-with-menu` | The page area, when the menu is beside it. Below 1024 pixels the menu is a drawer, and the class is absent |
 | `#m-menu` | The menu at the left on a wide screen (an `aside` with `.org-sidebar`) |
 | `.m-sidebar-icons` | On `.org-sidebar` while the menu is a column of icons. The column is `4rem` wide |
-| `.m-with-icons` | On the page area, with `.m-with-menu`, while the menu beside it is a column of icons |
+| `.m-sidebar-over` | On `.org-sidebar` while the menu is open over the page: under the pointer or with the keyboard in it, and not pinned |
+| `.m-with-icons` | On the page area, with `.m-with-menu`, while the menu is not pinned. The page then stands beside the column of icons, also while the menu is open over it |
 | `.m-dot` | The dot of a tab in the column of icons, on the corner of its picture. It shows whether the application of the tab answers |
 | `.org-menu-extras` | The links at the end of the menu |
 
