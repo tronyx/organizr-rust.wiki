@@ -76,6 +76,7 @@ New here? Read [Installation](installation), then [Reverse proxy](reverse-proxy)
 | [🔧 Configuration](configuration) | Every environment variable and command, ports, the data folder, the health check, image tags and resources |
 | [↔️ Deviations](deviations) | Every place where this version answers differently from PHP Organizr, and why |
 | [🖼️ Third-party assets](third-party-assets) | The pictures and icons of other projects in the image, and their licenses |
+| [📜 Changelog](https://github.com/tronyx/organizr-rust/blob/develop/CHANGELOG.md) | The notable changes, newest first |
 
 ## 👷 Development
 
@@ -88,3 +89,4 @@ New here? Read [Installation](installation), then [Reverse proxy](reverse-proxy)
 | [🏗️ Architecture](architecture) | The design of the rewrite, and the order in which it was built |
 | [🔍 Audit of PHP Organizr](audit) | What PHP Organizr does, route by route, as the rewrite found it |
 | [📚 Stack research](stack-research) | How the libraries of the rewrite were chosen |
+| [🧹 Settings that could be removed](unused-settings) | Settings from PHP that this version stores but never reads |

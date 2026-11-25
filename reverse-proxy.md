@@ -167,7 +167,7 @@ Keep `proxy_set_header Host $host`. Without it, nginx sends the name of the upst
 
 In Nginx Proxy Manager (NPM), select **Hosts › Proxy Hosts › Add Proxy Host**, and fill in:
 
-<!-- SCREENSHOT: npm-proxy-host.png | Nginx Proxy Manager, the "Add Proxy Host" dialog, Details tab filled in for organizr.example.com with forward host organizr and port 8080 -->
+![Nginx Proxy Manager, the Add Proxy Host dialog with organizr.example.com, forward host organizr and port 8080](images/npm-proxy-host.png)
 
 | Tab | Field | What to enter |
 | --- | --- | --- |
@@ -177,11 +177,11 @@ In Nginx Proxy Manager (NPM), select **Hosts › Proxy Hosts › Add Proxy Host*
 | Details | **Forward Port** | `8080` |
 | Details | **Block Common Exploits** | On |
 | Details | **Websockets Support** | Not needed; Organizr doesn't use WebSockets |
-| SSL | **SSL Certificate** | **Request a new SSL Certificate** (or pick yours) |
+| SSL | **SSL Certificate** | **Request a new Certificate** (or pick yours) |
 | SSL | **Force SSL** | On |
 | SSL | **HTTP/2 Support** | On |
 
-NPM sends `Host`, `X-Forwarded-For` and `X-Forwarded-Proto` by itself. For the chat plugin, paste this into **Advanced › Custom Nginx Configuration**:
+NPM sends `Host`, `X-Forwarded-For` and `X-Forwarded-Proto` by itself. For the chat plugin, select the gear icon to the right of the tabs, and paste this into **Custom Nginx Configuration**:
 
 ```nginx
 location = /api/v2/plugins/chat/events {
@@ -228,12 +228,11 @@ server {
         set $upstream_proto http;
         proxy_pass $upstream_proto://$upstream_app:$upstream_port;
         proxy_buffering off;
-        proxy_read_timeout 1h;
     }
 }
 ```
 
-SWAG's `proxy.conf` sends the three headers. SWAG ships an `organizr.subdomain.conf.sample` for PHP Organizr, which listens on port 80; this version listens on `8080`, so the port is the line to change. `$upstream_app` is the name of the Organizr container on SWAG's Docker network.
+SWAG's `proxy.conf` sends the three headers. It also sets `proxy_read_timeout` to 240 seconds, which is enough for the chat's live stream: Organizr sends a keep-alive every 15 seconds. Don't add a `proxy_read_timeout` of your own after `include /config/nginx/proxy.conf;`, because nginx refuses to start with a second one. SWAG ships an `organizr.subdomain.conf.sample` for PHP Organizr, which listens on port 80; this version listens on `8080`, so the port is the line to change. `$upstream_app` is the name of the Organizr container on SWAG's Docker network.
 
 ## 🚦 Traefik
 

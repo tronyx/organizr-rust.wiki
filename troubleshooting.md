@@ -58,7 +58,7 @@ Put the old `secret.key` back in the data folder and start the container again. 
 ### 🆕 The log says a new key was written, on an install that already existed
 
 ```text
-a new key for the stored secrets was written; keep a copy of this file with your backups, because the secrets in the database cannot be read without it
+a new key for the stored secrets was written; keep a copy of this file in a safe place apart from your backups, because the secrets in the database cannot be read without it
 ```
 
 On a brand-new install, that's normal. On an existing one, it means Organizr didn't find its key: the volume isn't the one you meant (with Compose, it's `<project>_organizr-data`), or `ORGANIZR_SECRET_KEY_FILE` points to the wrong place. Stop Organizr, fix the mount or the path, and put the right `secret.key` in place before you enter any secret again.
@@ -213,16 +213,13 @@ A restart also clears any login lockout, because Organizr keeps the count of fai
 
 ### 📱 I lost my second factor
 
-Without the authenticator app, the account can't log in, and a new password by e-mail doesn't remove the second factor. An Admin has no button for this yet. Remove it in the database:
+Without the authenticator app, the account can't log in, and a new password by e-mail doesn't remove the second factor. An Admin or a Co-Admin removes it in **Settings › User Management › Manage Users** (**Edit**, then **Remove second factor**). When nobody who could do that can log in, run this in the folder with your compose file:
 
-1. Stop Organizr: `docker compose stop organizr`.
-2. Open the database, as shown in [Edit the database by hand](#-edit-the-database-by-hand), and run:
+```bash
+docker compose exec organizr organizr reset-second-factor --user "<user name>"
+```
 
-   ```sql
-   UPDATE users SET two_factor_kind = NULL, two_factor_secret = NULL WHERE username_key = '<user name in small letters>';
-   ```
-
-3. Start Organizr: `docker compose up -d`. Log in with the password only, then set up the second factor again in your account. See [Second factor](second-factor).
+Then log in with the password only, and set up the second factor again in your account. [Lost your phone?](second-factor#-lost-your-phone) has the details.
 
 ### 🗝 I lost secret.key
 
