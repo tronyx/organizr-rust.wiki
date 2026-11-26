@@ -88,7 +88,10 @@ Organizr asks each service from the server, not from your browser.
 > [!TIP]
 > In Docker, `localhost` is the Organizr container itself, not your server. Use the service's container name (`http://sonarr:8989`, when both containers share a network) or your server's LAN address (`http://192.168.1.10:8989`). This is the most common reason for a failed test.
 
-An address that starts with `/` is a path on Organizr's own host. Spaces are removed and slashes at the end are cut off.
+Enter the full address of the service, with its host. Spaces are removed and slashes at the end are cut off.
+
+> [!IMPORTANT]
+> **An address that is only a path, such as `/sonarr`, doesn't work here.** PHP Organizr put the host of the incoming request in front of it, but the caller chooses that host, so anyone could have Organizr send the service's key to a server of theirs. Organizr Rust sends no request to such an address: the **Test** button answers "Use the full address of the service", and the item stays empty. This is only for the addresses that Organizr asks; a tab can still have a path (D-137).
 
 ### 🔒 HTTPS and certificates
 
@@ -623,7 +626,7 @@ Organizr talks to rTorrent with XML-RPC. It adds `/RPC2` to the address, unless 
 
 **Good to know:**
 
-- With **Limit to User**, users see their own requests plus those of the single sign-on fallback user. Organizr matches your Organizr user name with the Overseerr user name. Admins and Co-Admins see all requests.
+- With **Limit to User**, users see their own requests plus those of the single sign-on fallback user. Organizr matches your Organizr user name with the Overseerr user name. Admins and Co-Admins see all requests. The details of a title then name nobody who asked for it, for users (D-151).
 - New requests are made *as you*, with the Overseerr session that single sign-on gave your browser.
 - With **Let User Select**, a series request from the search fails with "Seasons requested was not supplied", because the search has no season picker. Pick another choice if your users request series from Organizr.
 
@@ -806,6 +809,7 @@ The three forms are alike. Replace `<app>` with `sonarr`, `radarr` or `lidarr`, 
 **Good to know:**
 
 - A private calendar's address holds a key. Organizr never writes the address into its log or an error text.
+- Organizr keeps the events of each calendar for 5 minutes, so a new change can take that long to show. One calendar gives at most 5000 events, from its first 10 000 entries (D-142).
 - An event shows when its start is in the loaded days. It's "Upcoming" until its end and "Over" after that.
 - Events with another repeat rule than those below show once, on their first day. Dates that a calendar takes out of a rule (`EXDATE`) still show.
 - Scripts: `GET /api/v2/homepage/ical/calendar`. `GET /api/v2/homepage/calendar` returns the app events in `events` and the iCal events in `ical`.
@@ -1192,7 +1196,7 @@ For such an item, switch **Trust custom HTML 01: show it as a page of this site*
 ![The CustomHTML dialog with the Custom HTML Code field and the trust switch below it](images/custom-html-trust.png)
 
 > [!CAUTION]
-> Trust only HTML and scripts you wrote or fully know, from sites you control. Admins and Co-Admins can both change this switch and the HTML, so a Co-Admin can make a trusted item that runs as every Admin who opens the homepage. Each switch is off at the start, also after an import.
+> Trust only HTML and scripts you wrote or fully know, from sites you control. Only an Admin can change this switch, and only an Admin can change the HTML of a trusted item. A Co-Admin sees that HTML without being able to change it (D-131). Each switch is off at the start, also after an import.
 
 #### 📜 HTML from PHP Organizr
 
@@ -1284,7 +1288,7 @@ An import brings your items' HTML as it is. Check each item afterwards:
 
 - A user enters an amount in whole US dollars (at least the **Minimum**) and selects **Donate**. A new window opens Stripe; after the payment, Stripe sends the window back to Organizr.
 - Only users with the item's level can start a payment. In PHP Organizr, anyone can, even when the item is off.
-- With **Show User Donate History**, users see the payments made with their account's email address. An Admin sees everyone's payments, with their email addresses.
+- With **Show User Donate History**, users see the payments they started in Organizr while logged in. Organizr marks each payment at Stripe with the account (D-152). Payments from before this version, or made outside Organizr, show to the Admin only. An Admin sees everyone's payments, with their email addresses.
 
 > [!TIP]
 > Start with Stripe's test keys. Stripe then takes no money, and you can pay with a test card.

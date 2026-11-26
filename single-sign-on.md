@@ -20,11 +20,11 @@ A logout of Organizr makes the browser drop the cookies.
 The cookies are set for the whole domain, for example `.example.com`. So the applications and Organizr must share it: `organizr.example.com`, `ombi.example.com`, and so on. An application reached by another domain, or by an IP address, doesn't get the cookies.
 
 > [!WARNING]
-> **Every site under that domain receives the cookies**, including the Organizr login cookie, whether it's one of your apps or not. A compromised or untrusted app on a sibling subdomain can read every visitor's Organizr session. Put only applications you trust under the same domain as Organizr.
+> **Every site under that domain receives the cookies**, including the Organizr login cookie, whether it's one of your apps or not. A compromised or untrusted app on a sibling subdomain can read every visitor's Organizr session. Put only applications you trust under the same domain as Organizr. Such an app could also set a cookie with the name of the Organizr login cookie; Organizr looks at each one it gets, and drops the ones that name no session (D-145).
 
 ## 🚀 Set it up
 
-1. Log in as an Admin.
+1. Log in as an Admin. Single sign-on sends the password of every login to the applications, so only an Admin can switch it on, and only an Admin can change the address of an application while its single sign-on is on. A Co-Admin sees these settings but can't change them (D-135).
 2. Open **Settings › System Settings › SSO**. Each application has its own section.
 3. For each application you want, fill in its section and switch on **Enable**:
 
@@ -83,11 +83,11 @@ Komga knows its users by their e-mail address. Organizr asks Komga for a session
 | Setting | What it does |
 |---|---|
 | **Minimum Authentication** (`ssoKomgaAuth`) | A level. Only users of that level, or with more access, get a Komga session |
-| **Komga Master Password** (`komgaSSOMasterPassword`) | The password Organizr uses for a login that brings none (through Plex or OpenID Connect) |
+| **Komga Master Password** (`komgaSSOMasterPassword`) | The password Organizr uses for a Plex login, which brings none. It goes with the e-mail address of the Plex account, which plex.tv vouches for, not with the address of the Organizr account, which the user can change (D-150) |
 | **Komga Fallback Email**, **Komga Fallback Password** (`komgaFallbackUser`, `komgaFallbackPassword`) | The fallback account: an e-mail address and its password |
 
 > [!WARNING]
-> With **Komga Master Password** set, every Plex or OpenID Connect login gets a Komga session through it. Like the fallback user, give it as few rights as you can.
+> With **Komga Master Password** set, every Plex login gets a session of the Komga account with the e-mail address of the Plex account. Like the fallback user, give it as few rights as you can. A Plex account without an e-mail address gets no Komga session.
 
 A logout of Organizr also ends the session at Komga. PHP Organizr calls an address that current Komga versions no longer have, so there the session lives on (D-117).
 

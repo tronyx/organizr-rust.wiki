@@ -156,6 +156,7 @@ The forward auth routes of PHP Organizr work as before, also the old forms such 
 - **Custom HTML items** run in a closed frame. A script in an item can't reach Organizr's page or its cookies. If an item needs that, switch on **Trust custom HTML 01** (with the number of the item) in its settings. Trust only HTML you wrote: a trusted item runs with the session of everyone who opens the homepage. See [Homepage](homepage).
 - Links in custom HTML to the pop-ups of PHP, such as `#new-request`, open the matching search or page.
 - Test each item with its **Test Connection** button, in **Settings › Tab Editor › Homepage Items**. See [Homepage](homepage).
+- **Service addresses that are only a path**, such as `/sonarr`, don't work anymore: enter the full address, such as `http://sonarr:8989`. The **Test Connection** button says so for such an address. This is for the addresses of items, login services and single sign-on, not for tabs (D-137).
 
 ## 🔀 6. Things that work differently
 
@@ -163,6 +164,7 @@ The forward auth routes of PHP Organizr work as before, also the old forms such 
 - ✉ **Password recovery** sends a new password that works for 24 hours, next to the old one. The old password keeps working until somebody logs in with the new one. See [E-mail](email).
 - 🧩 **Plugins of other authors** are WebAssembly extensions, not PHP files. See [Extensions](extensions).
 - 📜 **The log** goes to the container output and to the folder `logs` in the data folder. See [The log](log).
+- 🔐 **Admin and Co-Admin accounts linked to OpenID Connect** must be linked again: log in with the password once, then link the account in your settings. Other accounts keep their link. See [OpenID Connect](openid-connect) (D-148).
 
 [Release notes](release-notes) lists the differences you're most likely to notice, and [Deviations](deviations) lists every one, with its reason.
 
