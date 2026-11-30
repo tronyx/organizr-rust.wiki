@@ -13,7 +13,7 @@ Each variable is also an option of `organizr serve`. The option wins when you gi
 | Variable | Option | Default | What it does |
 | --- | --- | --- | --- |
 | `ORGANIZR_DATA_DIR` | `--data-dir` | `/config` in the image, `data` outside it | The data folder. See [The data folder](#-the-data-folder) |
-| `ORGANIZR_DATABASE_URL` | `--database-url` | The SQLite file `organizr.db` in the data folder | The database: `sqlite:<file>` or `postgres://<user>:<password>@<host>:<port>/<database>` (`postgresql://` works too). See [Choosing a database](choosing-a-database) |
+| `ORGANIZR_DATABASE_URL` | `--database-url` | The database the set-up wizard chose (`database.url`), else the SQLite file `organizr.db` in the data folder | The database: `sqlite:<file>` or `postgres://<user>:<password>@<host>:<port>/<database>` (`postgresql://` works too). See [Choosing a database](choosing-a-database) |
 | `ORGANIZR_LISTEN` | `--listen` | `0.0.0.0:8080` | The address and port the server listens on. The health check reads it too |
 | `ORGANIZR_TRUSTED_PROXIES` | `--trusted-proxies` | Empty: the setting **Trusted Proxies** counts | Your reverse proxies, separated by commas. See [Reverse proxy](reverse-proxy) |
 | `ORGANIZR_ALLOWED_HOSTS` | `--allowed-hosts` | Empty: the setting **Allowed Hosts** counts | The host names you reach Organizr at, separated by commas, with a port where it matters, for example `organizr.example.com,192.168.1.10:8080`. A service address that is only a path, such as `/sonarr`, then works on those hosts. See [Homepage](homepage#-use-an-address-organizr-can-reach) |
@@ -25,7 +25,7 @@ Each variable is also an option of `organizr serve`. The option wins when you gi
 | `ORGANIZR_LOG` | None | `info` | The level of the log on the standard output (`docker compose logs`), for example `debug` or `organizr_api=debug,info`. The log file follows the **Logs** settings instead. See [The log](log) |
 | `TZ` | None | UTC | The time zone for the schedules, for example `America/New_York`. See [Scheduled jobs](scheduled-jobs) |
 
-These two lists are also settings in **Settings › System Settings › Login & Security**, which only an Admin changes. A variable that names any entry wins: the page then shows its value read-only. Without a variable, the first Admin login stores the host it used in **Allowed Hosts**, if the setting is empty (D-155).
+These two lists are also settings in **Settings › System Settings › Login & Security**, which only an Admin changes. A variable that names any entry wins: the page then shows its value read-only. A change on the page counts at once, without a restart. Without a variable, the first Admin login stores the host it used in **Allowed Hosts**, if the setting is empty (D-155).
 
 A wrong value stops the server at start with a clear message, for example `the list of trusted proxies is not valid` or `ORGANIZR_SECRET_KEY is not a key`.
 
@@ -77,7 +77,7 @@ The image runs `organizr serve` by default. The other commands run in a one-off 
 
 | Command | Option | What it does |
 | --- | --- | --- |
-| `serve` | `--listen`, `--trusted-proxies`, `--extension-marketplace`, `--custom-js`, `--session-cookie-host-only` | The same as the variables above |
+| `serve` | `--listen`, `--trusted-proxies`, `--allowed-hosts`, `--extension-marketplace`, `--custom-js`, `--session-cookie-host-only` | The same as the variables above |
 | `healthcheck` | `--listen` | Where the server listens. Reads `ORGANIZR_LISTEN`, so it needs nothing of its own |
 | `import` | `--from <folder>` | The folder of the PHP install, or the `/config` volume of the container that held it. Only read |
 | `import` | `--database <file>` | The SQLite file of the PHP install, when the import doesn't find it by itself |
@@ -105,9 +105,13 @@ The image keeps everything in the volume `/config`. Compose names the volume `<p
 | --- | --- |
 | `organizr.db` | The SQLite database (not there with PostgreSQL) |
 | `secret.key` | The key for the stored secrets. Back it up somewhere other than your backups. See [Secrets](secrets) |
+| `database.url` | The PostgreSQL database that the set-up wizard chose, readable only by the server. `ORGANIZR_DATABASE_URL` wins over it. See [Choosing a database](choosing-a-database#-how-organizr-picks-the-database) |
+| `setup.code` | The set-up code, until the install is set up. Then it's deleted |
+| `wizard-import/` | A backup of PHP Organizr uploaded to the set-up wizard, until the import is done. Each start of the server removes it |
 | `userTabs/` | The pictures you upload |
 | `favicon/` | Your custom favicon files |
 | `cache/` | Pictures of other applications that Organizr fetched. Safe to lose |
+| `plugins/` | The [extensions](extensions) you installed |
 | `backups/` | The backups, unless you set another **Backup Save Path** |
 | `logs/` | The log files, one per day. See [The log](log) |
 
@@ -150,4 +154,5 @@ To stay on one exact build, pin its digest: `ghcr.io/tronyx/organizr-rust@sha256
 - **One replica only.** The scheduler runs inside the server, so two copies would run every job twice, and two servers must never share one SQLite file.
 - **Memory and CPU**: Organizr is one process with no PHP, web server or cron beside it. The project hasn't published measured figures yet. Extensions (WebAssembly) and a large picture cache add to the memory and disk use.
 - **Disk**: the data folder grows with the uploaded pictures, the picture cache, the backups and the log files. Set how many backups and log files to keep in **Settings › System Settings › Backup** and **Settings › System Settings › Logs**.
+- **Connections**: at most 4,096 open at once (or three quarters of the process's open-file limit, when that's lower). A client has 30 seconds to send the headers of a request, and a request body may pause for at most one minute (D-200).
 - **SQLite on a network share** (NFS, SMB) is a common source of `database is locked` errors. Keep the data folder on a local disk, or use PostgreSQL.

@@ -4,7 +4,7 @@
 
 The homepage is your dashboard: one page with live boxes ("items") for Plex, Sonarr, your downloaders, your calendars, your monitors and more. This page shows you how to switch it on, set up each item, and what every setting does.
 
-![The homepage on the modern layout, with a download queue, Plex streams and recently added items](images/homepage-modern.png)
+![The homepage on the modern layout, with the Weather and air item and the Pi-hole tiles](images/homepage-modern.png)
 
 ## 🧭 How homepage items work
 
@@ -72,14 +72,14 @@ Each item loads its data when the homepage opens, then again after its **Refresh
 
 #### 🛠 Settings without a form field
 
-A few settings have no field in the form: the refresh of Pi-hole, AdGuard Home, Speedtest Tracker and OctoPrint (their defaults are in their sections), and the BreezoMeter key of [Weather and air](#-weather-and-air). Change them with the API and [the API key](installation#-the-api-key):
+A few settings have no field in the form: the refresh of Pi-hole, AdGuard Home, Speedtest Tracker and OctoPrint (their defaults are in their sections). Change them with the API and [the API key](installation#-the-api-key):
 
 ```bash
 curl -X PUT "https://organizr.example.com/api/v2/config"   -H "token: <api-key>"   -H "Content-Type: application/json"   -d '{"homepagePiholeRefresh": "30000"}'
 ```
 
 - `<api-key>`: your API key, from **Settings › System Settings › General**, field **Organizr API**.
-- The body holds one or more settings. Refresh values are milliseconds (`30000` = 30 seconds). For the weather key, send `{"breezometerToken": "<your-breezometer-key>"}`.
+- The body holds one or more settings. Refresh values are milliseconds (`30000` = 30 seconds).
 
 ### 🌐 Use an address Organizr can reach
 
@@ -168,7 +168,7 @@ What the file must be, and what it does:
 | | [🐻 Uptime Kuma](#-uptime-kuma) | Monitors and whether they're up |
 | | [🚦 PromPage](#-prompage) | Services of a PromPage status page |
 | | [👀 Monitorr](#-monitorr) | Services that Monitorr watches |
-| | [🥧 Pi-hole](#-pi-hole) | Queries and blocked domains |
+| | [🥧 Pi-hole](#-pi-hole) | Queries, blocked queries, and the top domains and clients |
 | | [🚫 AdGuard Home](#-adguard-home) | Queries, blocks and block lists |
 | | [📉 Netdata](#-netdata) | Up to seven rings, gauges or numbers |
 | | [⚡ Speedtest Tracker](#-speedtest-tracker) | The last speed test |
@@ -269,7 +269,8 @@ At the end: [💤 Settings that do nothing yet](#-settings-that-do-nothing-yet) 
 **Good to know:**
 
 - You need the level of Emby/Jellyfin *and* the level of the item. Without the **User Information** level, the server doesn't send the names and addresses of players.
-- Organizr sends the API key in a header, so it's in no address and in no log.
+- Organizr sends the API key in a header, so it's in no address and in no log. For Jellyfin it's the `Authorization` header, which Jellyfin 12 needs.
+- Jellyfin 10.9 or later is needed for **Recently added** and the details of a poster: Organizr asks Jellyfin's `/Items/Latest` and `/Items/{id}` with the user in the query. Older routes under `/Users/{id}` are kept in Jellyfin 12 only "for backwards compatibility" (D-210).
 - **Recently added** lists items that one server user hasn't played: the user with your Organizr name (capital letters don't matter), or else an administrator of the server.
 - A poster opens its details. The link to the web interface comes from **Homepage Link URL**: Organizr puts the item's ID in place of `{id}` and the server's ID in place of `{serverId}`. Empty means no link.
 - Pictures are fetched and cached for a week, as for Plex. You need the Emby/Jellyfin level to load them.
@@ -365,11 +366,13 @@ At the end: [💤 Settings that do nothing yet](#-settings-that-do-nothing-yet) 
 
 ## 📥 Downloaders
 
-Every downloader form has the same shape: **Enable** (Enable, Minimum Authentication), **Connection** (URL, the login or key, **Disable Certificate Check**, **Use Custom Certificate**, **Test Connection**) and **Options** (what to hide, **Refresh Seconds**, **Add to Combined Downloader**). A list of downloads is at most 300 pixels high and scrolls.
+Every downloader form has the same shape: **Enable** (Enable, Minimum Authentication), **Connection** (URL, the login or key, **Disable Certificate Check**, **Use Custom Certificate**, **Test Connection**) and **Options** (what to hide, **Refresh Seconds**, **Add to Combined Downloader**).
+
+Each downloader looks as in PHP Organizr: a header with its picture, and at the right the **Queue** and **History** tabs (SABnzbd and NZBGet) or a **Refresh** button that loads the queue at once. Below it, each download is a row with a bar that shows how much is done. A phone shows only the name and the bar (and, for SABnzbd, the pause button). A list of downloads is at most 300 pixels high and scrolls.
 
 ### 🧺 All downloaders in one box
 
-Switch **Add to Combined Downloader** on in several downloaders, and they share one item, as in PHP Organizr. The item has a tab for each, with its picture and its number of entries. The tabs follow the order of the downloaders on **Homepage Order**.
+Switch **Add to Combined Downloader** on in several downloaders, and they share one item, as in PHP Organizr. The item has a tab for each, with its picture and its number of entries. Inside it, SABnzbd and NZBGet keep their **Queue** and **History** tabs. The tabs follow the order of the downloaders on **Homepage Order**.
 
 | Downloader | Key of its **Add to Combined Downloader** |
 |---|---|
@@ -450,18 +453,18 @@ The shared item's place is the tile `homepageOrderdownloader` on **Homepage Orde
 |---|---|---|
 | Enable › **Enable** / **Minimum Authentication** | `homepageqBittorrentEnabled` / `homepageqBittorrentAuth` | |
 | Connection › **URL** | `qBittorrentURL` | |
-| Connection › **API Version** | `qBittorrentApiVersion` | **V2** for qBittorrent 4.1 and later. The default is **V1**, as in PHP |
+| Connection › **API Version** | `qBittorrentApiVersion` | **V2** for qBittorrent 4.1 and later, and the default. PHP's default is **V1**, which qBittorrent 4.2 and later don't have. With V1, such a qBittorrent gets "qBittorrent has no API version 1 at this address" |
 | Connection › **Username** / **Password** | `qBittorrentUsername` / `qBittorrentPassword` | |
 | Connection › **Disable Certificate Check** / **Use Custom Certificate** | `qBittorrentDisableCertCheck` / `qBittorrentUseCustomCertificate` | |
-| Options › **Hide Seeding** | `qBittorrentHideSeeding` | Hides torrents that only upload |
-| Options › **Hide Completed** | `qBittorrentHideCompleted` | Hides torrents that are complete and paused |
+| Options › **Hide Seeding** | `qBittorrentHideSeeding` | Hides torrents that only upload, also when they seed by force |
+| Options › **Hide Completed** | `qBittorrentHideCompleted` | Hides torrents that are complete and paused (stopped, in qBittorrent 5) |
 | Options › **Order** / **Reverse Sorting** | `qBittorrentSortOrder` / `qBittorrentReverseSorting` | |
 | Options › **Refresh Seconds** | `qBittorrentRefresh` | |
 | Options › **Add to Combined Downloader** | `qBittorrentCombine` | |
 | API SOCKS › **Enable** / **Minimum Authentication** | `qBittorrentSocksEnabled` / `qBittorrentSocksAuth` | [API SOCKS](socks) |
 | Homepage Order | `homepageOrderqBittorrent` | |
 
-**Test:** **Test Connection** (`test/qbittorrent`).
+**Test:** **Test Connection** (`test/qbittorrent`). When qBittorrent refuses to list the torrents, the item shows an error instead of an empty queue, and the test fails.
 
 > [!CAUTION]
 > Organizr logs in to qBittorrent on every refresh. If qBittorrent bans an address after failed logins, a wrong password here gets Organizr's address banned.
@@ -609,7 +612,7 @@ Organizr talks to rTorrent with XML-RPC. It adds `/RPC2` to the address, unless 
 | Section › Label | Key | Notes |
 |---|---|---|
 | Enable › **Enable** / **Minimum Authentication** | `homepageOverseerrEnabled` / `homepageOverseerrAuth` | |
-| Enable › **Default Request Service** | `defaultRequestService` | Ombi or Overseerr. Not used by this interface (see [below](#-settings-that-do-nothing-yet)) |
+| Attention › **Default Request Service** | `defaultRequestService` | Ombi or Overseerr. Not used by this interface (see [below](#-settings-that-do-nothing-yet)) |
 | Connection › **URL** / **API Key/Token** | `overseerrURL` / `overseerrToken` | Same settings as on **System Settings › SSO** |
 | Connection › **Overseerr Fallback User** / **Overseerr Fallback Password** | `overseerrFallbackUser` / `overseerrFallbackPassword` | The single sign-on fallback account. Never your admin account |
 | Connection › **Disable Certificate Check** / **Use Custom Certificate** | `overseerrDisableCertCheck` / `overseerrUseCustomCertificate` | |
@@ -672,7 +675,7 @@ The Overseerr and Ombi items have a search button (🔍, "Request a Show or Movi
 3. Select a poster. Its details open.
 4. Select **Request**. A message confirms it, and the list reloads. A title that's already available or requested shows its state instead of the button.
 
-![The "Request a Show or Movie" dialog with search results as posters, one marked Available](images/request-search.png)
+![The "Request a Show or Movie" dialog over the homepage, with search results as posters, one marked Available](images/request-search.png)
 
 The button shows only when all of these are true: the item is on, you have its **Minimum Authentication** and its **Minimum Group to Request**, single sign-on for the service is on (**Settings › System Settings › SSO**), and your browser has the service's session from that sign-on.
 
@@ -688,7 +691,7 @@ The button shows only when all of these are true: the item is on, you have its *
 
 **Shows:** one calendar with the episodes of Sonarr and SickRage, the films of Radarr and CouchPotato, the albums of Lidarr, the episodes and films of a Trakt account, and the events of iCal calendars, for the days around today.
 
-The calendar has no **Enable** of its own: it shows when you can see at least one of its sources. Its settings appear in the forms of Sonarr, Radarr, Lidarr, CouchPotato, iCal and Trakt (SickRage shows all but the days). They're one set of settings: change them in one form and they change everywhere.
+The calendar has no **Enable** of its own: it shows when you can see at least one of its sources. Its settings appear in the forms of Sonarr, Radarr, Lidarr, CouchPotato, iCal and Trakt (SickRage shows all but the days, and Trakt has days of its own). They're one set of settings: change them in one form and they change everywhere.
 
 | Label | Key | Notes |
 |---|---|---|
@@ -715,7 +718,7 @@ Each event has a color for its state:
 | Over | An iCal event that is over. |
 
 > [!TIP]
-> A film's day is a day in the server's time zone. Set the container's `TZ` environment variable to your time zone, in your compose file:
+> A film or an album is on the day of release that Radarr or Lidarr names, in every time zone (D-207). Whether it's out yet compares that day with today in the server's time zone. Set the container's `TZ` environment variable to your time zone, in your compose file:
 >
 > ```yaml
 > services:
@@ -726,7 +729,7 @@ Each event has a color for its state:
 
 #### 🎨 Pictures of events
 
-An event shows the fan art of its series or film. When only Sonarr or Radarr has the picture, a browser can't load it without the API key, so the server fetches it, keeps it in the `cache` folder of the data folder, and serves it from `data/cache/`. The first time, the event shows without its picture for a moment. You can delete the `cache` folder at any time; the server fetches the pictures again.
+An event shows the fan art of its series or film. An album shows its cover, or else the fan art of its artist (D-207). When only Sonarr or Radarr has the picture, a browser can't load it without the API key, so the server fetches it, keeps it in the `cache` folder of the data folder, and serves it from `data/cache/`. The first time, the event shows without its picture for a moment. You can delete the `cache` folder at any time; the server fetches the pictures again.
 
 ### 📼 Sonarr, Radarr and Lidarr
 
@@ -941,9 +944,9 @@ How Organizr reads the time of an event, first match wins:
 
 ### 🥧 Pi-hole
 
-**Shows:** how many DNS queries Pi-hole got in the last 24 hours, how many it blocked, and which domains. (Pi-hole blocks ads for your whole network.)
+**Shows:** four tiles with how many DNS queries Pi-hole got in the last 24 hours, how many it blocked, the share it blocked and how many domains are on its blocklists. Under them are four lists of the top 5, each as wide as a tile: **Top Blocked Domains**, **Top Clients (Blocked)**, **Top Permitted Domains** and **Top Clients (Total)**. A client shows by its host name, or by its address when Pi-hole knows no name. (Pi-hole blocks ads for your whole network.)
 
-**You need:** Pi-hole **6** (Pi-hole 5 isn't supported, as in PHP Organizr 2.1.5000). The address is without `/admin`, for example `http://192.168.1.2`. The password is the web interface password, or an app password from Pi-hole's settings (**Settings › Web interface / API › Configure app password**).
+**You need:** Pi-hole **6** (Pi-hole 5 isn't supported, as in PHP Organizr 2.1.5000). The address is the one of Pi-hole's web interface, with its port, for example `http://192.168.1.2:8080`. Pi-hole 6 serves its API there, often on port 80, 8080 or 443. A `/admin` at the end, from a Pi-hole 5 address, is left out. The password is the web interface password, or an app password from Pi-hole's settings (**Settings › Web interface / API › Configure app password**). With two-factor login on in Pi-hole, only an app password works.
 
 | Section › Label | Key | Notes |
 |---|---|---|
@@ -951,13 +954,18 @@ How Organizr reads the time of an event, first match wins:
 | Connection › **Multiple URL's** | `piholeURL` | |
 | Connection › **Multiple API Key/Token's** | `piholeToken` | The passwords, one per address, in the same order |
 | Options › **Toggle Title** | `piholeHeaderToggle` | |
-| Options › **Combine stat cards** | `homepagePiholeCombine` | Add all installs up in one card |
+| Options › **Combine stat cards** | `homepagePiholeCombine` | Add all installs up in one row of tiles. **Domains on Blocklist** shows the largest list, since installs usually share theirs, and the counts of a domain or a client add up |
 | (no field) | `homepagePiholeRefresh` | Refresh, default 10,000 ms (10 seconds); see [Settings without a form field](#-settings-without-a-form-field) |
 | Homepage Order | `homepageOrderPihole` | |
 
 **Test:** **Test Connection** (`test/pihole`).
 
-**Good to know:** Organizr logs in on every refresh and removes its older sessions. It only asks an address that has a password in the same place in the list. The answer names each install by its address.
+**Good to know:**
+
+- Organizr logs in on every refresh, reads the numbers and logs out again, so it holds no Pi-hole session between refreshes. It only asks an address that has a password in the same place in the list. The answer names each install by the address of its API.
+- The numbers are Pi-hole's live summary, the same that Pi-hole's own dashboard shows.
+- "the server refused the connection: nothing answers at that port" means Pi-hole doesn't listen on the port of the address. Pi-hole 6 has no separate web server any more, so a port set for Pi-hole 5 (such as `WEB_PORT` in Docker) no longer applies; Pi-hole 6 reads `FTLCONF_webserver_port`.
+- "Pi-hole has no free login sessions" means all 16 sessions of Pi-hole are in use. They end 30 minutes after their last use, or you can delete them in Pi-hole under **Settings › Web interface / API**.
 
 ### 🚫 AdGuard Home
 
@@ -1050,7 +1058,7 @@ A Netdata in Docker has a `system.net` that answers only zeros, so the item move
 
 #### 🔎 Pick from Netdata
 
-Set **Data** to **Pick from Netdata** to show any chart your Netdata measures. **Context** lists the contexts of your install, with their units. Save the **URL** first, so the list can load. Only an Admin gets the list, from `GET /homepage/netdata/contexts`. When Netdata doesn't answer, or has no v3 API, the list is empty and you can type a context.
+Set **Data** to **Pick from Netdata** to show any chart your Netdata measures. **Context** lists the contexts of your install, with their units. Save the **URL** first, so the list can load. Only an Admin gets the list, from `GET /api/v2/homepage/netdata/contexts`. When Netdata doesn't answer, or has no v3 API, the list is empty and you can type a context.
 
 **Dimensions** limits the chart to some parts of the context, for example `used|buffers`. **Mount or interface** limits it to one disk or interface. When several dimensions or instances answer, Organizr adds them up if the unit ends in `/s` (a rate), and averages them for everything else, such as percent, temperature and load.
 
@@ -1201,26 +1209,33 @@ Organizr finds out which kind of controller it talks to:
 
 ### ⛅ Weather and air
 
-**Shows:** the weather for the next hours, the air quality and the pollen for one place, from the BreezoMeter API.
+**Shows:** the weather now, for the next 8 hours and for 5 days from today, the air quality and the pollen for one place, from [Open-Meteo](https://open-meteo.com/). Open-Meteo needs no API key. The weather now, the air quality and the pollen are tiles in one row, and the hours and the days are two tiles under them that spread over the full width. On a narrower screen the tiles stack.
 
-**You need:** your latitude and longitude as numbers, with a minus sign where needed (for example `52.52` and `13.40`). **Need Help With Coordinates?** opens latlong.net to look them up. You also need your own BreezoMeter API key.
+1. Open **Settings › Tab Editor › Homepage Items** and select **Weather-Air**.
+2. In **Connection**, type a city or a postcode in **Find a Place** and select **Search**.
+3. Select your place in the list. **Latitude**, **Longitude** and **Place Name** fill in.
+4. In **Options**, switch on **Enable Weather**, **Enable Air Quality** and **Enable Pollen** as you want them.
+5. Select **Save**.
 
 | Section › Label | Key | Notes |
 |---|---|---|
 | Enable › **Enable** / **Minimum Authentication** | `homepageWeatherAndAirEnabled` / `homepageWeatherAndAirAuth` | |
-| Connection › **Latitude** / **Longitude** | `homepageWeatherAndAirLatitude` / `homepageWeatherAndAirLongitude` | |
-| (no field) | `breezometerToken` | The BreezoMeter API key |
+| Connection › **Find a Place** | (no key) | Searches Open-Meteo for a city or postcode, and fills the three fields below |
+| Connection › **Latitude** / **Longitude** | `homepageWeatherAndAirLatitude` / `homepageWeatherAndAirLongitude` | Numbers, with a minus sign where needed (for example `52.52` and `13.41`) |
+| Connection › **Place Name** | `homepageWeatherAndAirPlace` | Shown on the card |
 | Options › **Title** / **Toggle Title** | `homepageWeatherAndAirWeatherHeader` / `homepageWeatherAndAirWeatherHeaderToggle` | |
 | Options › **Enable Weather** / **Enable Air Quality** / **Enable Pollen** | `homepageWeatherAndAirWeatherEnabled` / `homepageWeatherAndAirAirQualityEnabled` / `homepageWeatherAndAirPollenEnabled` | |
-| Options › **Unit of Measurement** | `homepageWeatherAndAirUnits` | **Imperial** (`imperial`) or **Metric** (`metric`) |
+| Options › **Unit of Measurement** | `homepageWeatherAndAirUnits` | **Imperial** (`imperial`: °F, mph) or **Metric** (`metric`: °C, km/h) |
+| Options › **Air Quality Index** | `homepageWeatherAndAirAqiScale` | **US AQI** (`us`, the default) or **European AQI** (`european`) |
 | Options › **Refresh Seconds** | `homepageWeatherAndAirRefresh` | |
 | Homepage Order | `homepageOrderWeatherAndAir` | |
 
 **Good to know:**
 
-- The form has no field for the API key. An import from PHP brings the key your PHP install used; otherwise set it with the API, as in [Settings without a form field](#-settings-without-a-form-field). PHP Organizr ships a key of its author; this version ships none (D-12).
-- A kind of data the API refuses isn't shown. If the API returns nothing at all, the item says so.
-- PHP Organizr can look up a city's coordinates, with its author's key at a map service and no place for your own key. So this version has no such lookup: enter the two numbers yourself.
+- Pollen data is only available in Europe. Elsewhere the card shows no Pollen part, and `organizr check` marks pollen as skipped. Out of season the card says "No pollen in the air now".
+- Organizr keeps each answer of Open-Meteo for 10 minutes, so a short **Refresh Seconds** doesn't ask Open-Meteo more often. Open-Meteo is free for non-commercial use, up to about 10,000 requests a day.
+- A kind of data that Open-Meteo refuses isn't shown. If it returns nothing at all, the item says so.
+- The old `breezometerToken` setting is no longer used. BreezoMeter shut its API down in 2024. An import from PHP still brings the key over, but nothing reads it (D-202).
 
 ## 🧰 Other items
 
@@ -1294,7 +1309,7 @@ An import brings your items' HTML as it is. Check each item afterwards:
 
 ### 🧥 Jackett
 
-**Shows:** a search box. Type a text and select **Search**: the table shows each release's date, tracker, name, size, files, grabs, seeders and leechers, newest first. A release name opens its page at the tracker.
+**Shows:** a search box. Type a text and select **Search**: the table shows each release's date, tracker, name, size, files, grabs, seeders and leechers, newest first. A release name opens its page at the tracker. As in PHP Organizr, a click on a column heading sorts by that column (a second click turns the order around), and the releases come 10 to a page, with **Show** to pick 10, 25, 50 or 100. This browser remembers the choice.
 
 **You need:** [Jackett](https://github.com/Jackett/Jackett)'s address and API key (at the top of Jackett's dashboard).
 
@@ -1316,7 +1331,7 @@ An import brings your items' HTML as it is. Check each item afterwards:
 
 ### 🐾 Prowlarr
 
-**Shows:** a search of your [Prowlarr](https://prowlarr.com/) indexers. The table shows each release's date, indexer, title, size, grabs, seeders and leechers, most seeders first.
+**Shows:** a search of your [Prowlarr](https://prowlarr.com/) indexers. The table shows each release's date, indexer, title, size, grabs, seeders and leechers, most seeders first. A click on a column heading sorts by that column, and the releases come a page at a time, as for [Jackett](#-jackett).
 
 **You need:** Prowlarr's address and API key (Prowlarr › **Settings › General › Security › API Key**).
 
@@ -1333,6 +1348,7 @@ An import brings your items' HTML as it is. Check each item afterwards:
 **Good to know:**
 
 - With **Prefer black hole download** on, each release has a button that makes Prowlarr send it to the download client you set up in Prowlarr. With it off, a release links to its page at the indexer, or its magnet link when the indexer gives one. Prowlarr's own download link holds its API key, so it isn't shown.
+- When Prowlarr refuses a release, the item shows Prowlarr's message, without its stack trace or the key. PHP Organizr says "Unknown error" (D-208).
 - The API key goes to Prowlarr in a header and stays on the server, as for Jackett.
 - PHP Organizr's defaults name these keys with a capital letter (`ProwlarrURL` and so on), but PHP reads and saves the names above. A value stored under an old name moves to the new name when the server starts (D-112).
 
@@ -1386,12 +1402,12 @@ These settings are in the forms, and this version stores them, but nothing reads
 
 ## 🔌 Routes without an item
 
-PHP Organizr has three more routes that help its pages. This version has them for scripts; its own pages don't use them.
+PHP Organizr has three more routes that help its pages. This version has them too. Its own pages use only the place search, for **Find a Place** in the [Weather-Air](#-weather-and-air) form; the other two are for scripts.
 
 | Route | What it does | Who can use it |
 |---|---|---|
 | `GET /api/v2/homepage/youtube/{title}` | Searches YouTube for a title's trailer, with the key in `youtubeAPI` ([Misc](#-misc-youtube)). | Everyone |
 | `POST /api/v2/homepage/scrape` | Fetches the page at the address `url` in the body. | Admin or Co-Admin |
-| `POST /api/v2/homepage/weather/coordinates` | Looks up a place's latitude and longitude. It finds nothing here. | Admin or Co-Admin |
+| `POST /api/v2/homepage/weather/coordinates` | Searches Open-Meteo for a place, with `query`, and lists the matches with their latitude and longitude. | Admin or Co-Admin |
 
 The page fetch only takes public internet addresses: no address of the server itself or of a private network, no redirects, and at most 2 MB per page. In PHP Organizr, anyone can use that route without logging in.

@@ -41,10 +41,10 @@ An Admin or a Co-Admin can read the log on **Settings › System Settings › Lo
 | **Reload** | Loads the records again |
 | **Live update** | Reloads again and again, every **Live Update Refresh** |
 | **Details** | Shows the trace id, the request id, the place in the source code and the context of a record |
-| **Purge Log** | Deletes the chosen file. The server starts a new file with the next record of the day |
+| **Purge Log** | Deletes the chosen file (not with **All**). The server starts a new file with the next record of the day. Admins only |
 
 > [!NOTE]
-> A Co-Admin can delete log files too, as in PHP Organizr. The standard output of the container keeps its own copy.
+> Only an Admin can delete log files. A Co-Admin reads the log but doesn't see **Purge Log**, because the log records what each Co-Admin did (D-190; PHP Organizr lets a Co-Admin purge). The standard output of the container keeps its own copy.
 
 ## 📶 Levels
 
@@ -119,7 +119,7 @@ jq -r '[.datetime, .log_level, .message] | @tsv' ./logs/organizr-2026-11-20.log
 
 - A record never holds a password, a key or a token, and never an address of another service that could hold one.
 - A record can hold a user name and a client address.
-- On an install that isn't set up yet, a record holds the set-up code of the wizard (see [Installation](installation#-the-set-up-wizard)). The code is new at each start and works only until the set-up is done.
+- On an install that isn't set up yet, a record holds the set-up code of the wizard (see [Installation](installation#-the-set-up-wizard)). The code stays the same across restarts and works only until the set-up is done.
 - A [backup](backups) holds the log files, because they're in the data folder.
 
 ## 🔧 Settings
@@ -145,12 +145,12 @@ The section **Slack** holds the settings of a webhook for the log and the button
 
 ### 🔌 The API
 
-The routes of PHP Organizr are kept. Both need a Co-Admin or higher.
+The routes of PHP Organizr are kept. Reading needs a Co-Admin or higher, deleting an Admin (D-190).
 
 | Route | What it does |
 |---|---|
 | `GET /api/v2/log[/{number}[/{trace_id}]]` | A page of records, newest first. `number` is the place of a file in the list of files, newest first, from 0. `all` or `combined-logs` reads all files. The query takes `pageSize` (default 1000), `offset` (default 0) and `filter` (a level, or `NONE` for all, the default). With a `trace_id`, the answer is the record with that id |
-| `DELETE /api/v2/log[/{number}]` | Deletes a file. Without `number`, the newest file |
+| `DELETE /api/v2/log[/{number}]` | Deletes a file. Without `number`, the newest file. Admins only: a Co-Admin gets `401` |
 
 ### 📈 Metrics and health
 

@@ -19,7 +19,7 @@ This is a rewrite of Organizr 2.1 in Rust. It aims to keep the API, the settings
 
 ## 🚚 Moving from PHP Organizr
 
-- The importer reads the data folder of a PHP install: the settings, the users and groups, the tabs and categories, the homepage, the pictures and the custom certificate. See [Importing an install of PHP Organizr](importing).
+- The importer reads the backup that PHP Organizr makes (in the set-up wizard) or the data folder of a PHP install (on the command line): the settings, the users and groups, the tabs and categories, the homepage, the pictures and the custom certificate. See [Importing an install of PHP Organizr](importing).
 - The database is SQLite or PostgreSQL. See [Choosing a database](choosing-a-database).
 - The API keeps the routes, the envelope and the answers of PHP, so scripts and apps that call Organizr keep working, apart from the differences in [the deviations](deviations).
 - Everybody logs in once after the move: the sessions of PHP don't carry over.
@@ -31,7 +31,7 @@ This is a rewrite of Organizr 2.1 in Rust. It aims to keep the API, the settings
 
 - Tabs, categories, groups and users, the sidebar, the top bar, the lock screen and the login page.
 - The homepage items: Plex, Emby and Jellyfin, Tautulli, the calendar, the request services, the download clients, health checks, Uptime Kuma, Pi-hole, AdGuard Home, Netdata, UniFi and the others.
-- The settings pages, drawn from the forms of PHP, with their groups, fields and test buttons.
+- The settings pages, with the menu, the fields and the test buttons of PHP. The forms are this version's own, and the settings are grouped by topic: PHP's page **Main** is split into pages of **System Settings**, mainly **General**, **Sign-in** and **Login & Security** (details: D-96, D-106).
 - Single sign-on, the login services (Plex, LDAP, FTP, Emby, Jellyfin), OpenID Connect and the second factor.
 - The plugins of PHP: invites, e-mail, speed test, health checks, bookmarks and chat.
 - **New:** the Plex Libraries plugin, which shares and unshares the libraries of your Plex server (details: D-121).
@@ -52,6 +52,8 @@ Every difference is in [the deviations](deviations), with its reason. These are 
 - **Safer logins.** A login through Plex or Emby Connect never opens an Admin or Co-Admin account, except the Plex owner's, and no outside service replaces an Admin or Co-Admin password (details: D-127).
 - **Secrets** (passwords, tokens and API keys of your services) are stored encrypted in the database, and the API shows them masked.
 - **Updates** mean pulling a new image. The update page checks for a new version and installs nothing (details: D-23).
+- **Weather** comes from Open-Meteo, with no key, because BreezoMeter shut its API down. Pollen data covers Europe only (details: D-202).
+- **Netdata** items need Netdata 2.x with its v3 API, and **Pi-hole** items read Pi-hole 6 (a Pi-hole 5 address still works) (details: D-201, D-203).
 - **No news on the About page.** The page has a strict security policy and loads nothing from other sites, so it can't fetch the Organizr news.
 
 ## 📜 Changes as they come
