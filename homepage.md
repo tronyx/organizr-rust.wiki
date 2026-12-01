@@ -215,7 +215,7 @@ At the end: [💤 Settings that do nothing yet](#-settings-that-do-nothing-yet) 
 | Media search › **Libraries to Exclude** | `homepagePlexSearchExclude` | Left out of the search |
 | Media search › **Media Search Server** | `mediaSearchType` | `plex` (Emby is listed as not available, as in PHP) |
 | Playlists › **Enable** / **Minimum Authentication** | `homepagePlexPlaylist` / `homepagePlexPlaylistAuth` | Video playlists |
-| Options › **Plex Tab Name** | `plexTabName` | Your Organizr tab that shows Plex |
+| Options › **Plex Tab Name** | `plexTabName` | Your Organizr tab that shows Plex, by name or number. With **Plex Tab WAN URL** set too, the link of a poster opens in that tab |
 | Options › **Plex Tab WAN URL** | `plexTabURL` | Where the "open in Plex" link goes; empty means `app.plex.tv` |
 | Options › **Image Cache Quality** | `cacheImageSize` | Picture size; shared with Emby, Jellyfin and Tautulli |
 | Options › **Use Tautulli custom names for users** | `homepageUseCustomStreamNames` | Shows the names Tautulli has for your users |
@@ -227,7 +227,8 @@ At the end: [💤 Settings that do nothing yet](#-settings-that-do-nothing-yet) 
 
 - You need the level of Plex *and* the level of the item. Without the **User Information** levels, the server doesn't send names and addresses.
 - **Playing now:** each stream shows its picture, how much was watched, and how it reaches its player.
-- **Recently added:** films, series and music, newest first. A poster opens the details, with a link to the item in Plex Web.
+- **Recently added:** films, series and music, newest first. A poster opens the details, with a link to the item in Plex Web. The server also keeps the wide pictures of these items, for the [random wallpaper of the login page](appearance) (D-214).
+- **Tab Name:** the link in the details opens in the Organizr tab that **Plex Tab Name** names, when that tab opens in a frame. The name is compared without letter case, and a dash counts as a space; the number of the tab works too. Without such a tab, the link opens in a new browser tab, as before.
 - **Playlists:** the video playlists of the token's owner. A playlist with "private" in its title is not shown.
 - **Pictures:** the server fetches Plex pictures in the size the homepage shows and keeps each for a week in the `cache` folder of the data folder. You need the Plex level to load a picture. A missing poster shows PHP's "Poster coming soon" picture, also when a poster fails to load (D-126).
 - **Search My Media:** the search button in the top bar opens **Search My Media**. It asks Plex half a second after you stop typing and shows the matches as posters; a poster opens its details. It only shows when the search is on, you have its level, and a Plex token is saved. As in PHP Organizr, it works with Plex only. A script can search with `GET /api/v2/homepage/plex/search/<text>`.
@@ -254,7 +255,7 @@ At the end: [💤 Settings that do nothing yet](#-settings-that-do-nothing-yet) 
 | Recent items › **Minimum Authentication** | `homepageEmbyRecentAuth` | `homepageJellyfinRecentAuth` |
 | Recent items › **Item Limit** / **Refresh Seconds** | `homepageRecentLimit` / `homepageRecentRefresh` | same (shared with Plex) |
 | Options › **Emby/Jellyfin Homepage Link URL** | `homepageEmbyLink` | `homepageJellyfinLink` |
-| Options › **Emby/Jellyfin Tab Name** | `embyTabName` | `jellyfinTabName` |
+| Options › **Emby/Jellyfin Tab Name** | `embyTabName` | `jellyfinTabName` (your Organizr tab that shows the server, by name or number: the link of a poster opens in that tab; for Emby, set **Emby Tab WAN URL** too) |
 | Options › **Emby Tab WAN URL** | `embyTabURL` (address of Emby from outside your network) | (none) |
 | Options › **Image Cache Quality** | `cacheImageSize` | same (shared with Plex) |
 | Homepage Order | `homepageOrderembynowplaying`, `homepageOrderembyrecent` | `homepageOrderjellyfinnowplaying`, `homepageOrderjellyfinrecent` |
@@ -273,7 +274,8 @@ At the end: [💤 Settings that do nothing yet](#-settings-that-do-nothing-yet) 
 - Jellyfin 10.9 or later is needed for **Recently added** and the details of a poster: Organizr asks Jellyfin's `/Items/Latest` and `/Items/{id}` with the user in the query. Older routes under `/Users/{id}` are kept in Jellyfin 12 only "for backwards compatibility" (D-210).
 - **Recently added** lists items that one server user hasn't played: the user with your Organizr name (capital letters don't matter), or else an administrator of the server.
 - A poster opens its details. The link to the web interface comes from **Homepage Link URL**: Organizr puts the item's ID in place of `{id}` and the server's ID in place of `{serverId}`. Empty means no link.
-- Pictures are fetched and cached for a week, as for Plex. You need the Emby/Jellyfin level to load them.
+- With **Tab Name** set (and, for Emby, **Emby Tab WAN URL**), the link opens in that Organizr tab when it opens in a frame, as for Plex. Otherwise it opens in a new browser tab.
+- Pictures are fetched and cached for a week, as for Plex. You need the Emby/Jellyfin level to load them. **Recently added** also keeps the wide pictures of its items, for the random wallpaper of the login page (D-214).
 
 ### 📡 Emby live TV
 
@@ -447,14 +449,15 @@ The shared item's place is the tile `homepageOrderdownloader` on **Homepage Orde
 
 **Shows:** the torrents and how far each one is.
 
-**You need:** the Web UI address, user name and password (**Tools › Options › Web UI** in qBittorrent).
+**You need:** the Web UI address, and either the user name and password or, with qBittorrent 5.2 and later, its API key (both in **Tools › Options › Web UI** in qBittorrent).
 
 | Section › Label | Key | Notes |
 |---|---|---|
 | Enable › **Enable** / **Minimum Authentication** | `homepageqBittorrentEnabled` / `homepageqBittorrentAuth` | |
 | Connection › **URL** | `qBittorrentURL` | |
 | Connection › **API Version** | `qBittorrentApiVersion` | **V2** for qBittorrent 4.1 and later, and the default. PHP's default is **V1**, which qBittorrent 4.2 and later don't have. With V1, such a qBittorrent gets "qBittorrent has no API version 1 at this address" |
-| Connection › **Username** / **Password** | `qBittorrentUsername` / `qBittorrentPassword` | |
+| Connection › **Username** / **Password** | `qBittorrentUsername` / `qBittorrentPassword` | Not needed with an API key |
+| Connection › **API Key** | `qBittorrentApiKey` | qBittorrent 5.2 and later: copy the key (it starts with `qbt_`) from **Tools › Options › Web UI**. When set, Organizr sends it instead of logging in, always on API version 2, and leaves the user name and password unused. A wrong key, or a qBittorrent older than 5.2, gets "qBittorrent refused the API key (status 403)". "Status 401" means qBittorrent's Host header check refused the address before reading the key: the port must be the one qBittorrent listens on (in Docker, publish it on the same port), and the host must be in **Server domains**, or switch off **Enable Host header validation**. qBittorrent's log names the reason. PHP Organizr has no such field (D-212) |
 | Connection › **Disable Certificate Check** / **Use Custom Certificate** | `qBittorrentDisableCertCheck` / `qBittorrentUseCustomCertificate` | |
 | Options › **Hide Seeding** | `qBittorrentHideSeeding` | Hides torrents that only upload, also when they seed by force |
 | Options › **Hide Completed** | `qBittorrentHideCompleted` | Hides torrents that are complete and paused (stopped, in qBittorrent 5) |
@@ -467,7 +470,7 @@ The shared item's place is the tile `homepageOrderdownloader` on **Homepage Orde
 **Test:** **Test Connection** (`test/qbittorrent`). When qBittorrent refuses to list the torrents, the item shows an error instead of an empty queue, and the test fails.
 
 > [!CAUTION]
-> Organizr logs in to qBittorrent on every refresh. If qBittorrent bans an address after failed logins, a wrong password here gets Organizr's address banned.
+> Without an API key, Organizr logs in to qBittorrent on every refresh. If qBittorrent bans an address after failed logins, a wrong password here gets Organizr's address banned. An API key needs no login, so it avoids both.
 
 ### 🔩 Transmission
 
@@ -1232,6 +1235,7 @@ Organizr finds out which kind of controller it talks to:
 
 **Good to know:**
 
+- The card has a little color: each weather icon in the color of what it shows (a yellow sun, an off-white moon, blue rain, violet thunder), the chance of rain in blue, each day's high warm and its low cool, and the pollen level from green to red. The colors adapt to light and dark themes. [Custom CSS](custom-css) lists their classes.
 - Pollen data is only available in Europe. Elsewhere the card shows no Pollen part, and `organizr check` marks pollen as skipped. Out of season the card says "No pollen in the air now".
 - Organizr keeps each answer of Open-Meteo for 10 minutes, so a short **Refresh Seconds** doesn't ask Open-Meteo more often. Open-Meteo is free for non-commercial use, up to about 10,000 requests a day.
 - A kind of data that Open-Meteo refuses isn't shown. If it returns nothing at all, the item says so.
