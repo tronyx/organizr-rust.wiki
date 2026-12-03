@@ -173,6 +173,7 @@ What the file must be, and what it does:
 | | [📉 Netdata](#-netdata) | Up to seven rings, gauges or numbers |
 | | [⚡ Speedtest Tracker](#-speedtest-tracker) | The last speed test |
 | | [📡 Netronome](#-netronome) | The last speed test, with the average of a time range |
+| | [🌍 GeoMetrikks](#-geometrikks) | The stat cards of GeoMetrikks: traffic, status codes, speed and origin |
 | | [📶 UniFi](#-unifi) | Wi-Fi, LAN, WAN and VPN of a UniFi network |
 | | [🐙 OctoPrint](#-octoprint) | Your 3D printer and its webcam |
 | | [⛅ Weather and air](#-weather-and-air) | Weather, air quality and pollen |
@@ -206,13 +207,13 @@ At the end: [💤 Settings that do nothing yet](#-settings-that-do-nothing-yet) 
 | Active streams › **User Information** / **Minimum Authentication** | `homepageShowStreamNames` / `homepageShowStreamNamesAuth` | Shows who plays, and from which IP address |
 | Active streams › **User Information Without IP** / **Minimum Authentication** | `homepageShowStreamNamesWithoutIp` / `homepageShowStreamNamesWithoutIpAuth` | Shows who plays, without the address |
 | Active streams › **Refresh Seconds** | `homepageStreamRefresh` | Shared with Emby and Jellyfin |
-| Active streams › **Libraries to Exclude** | `homepagePlexStreamsExclude` | Plex library IDs |
+| Active streams › **Libraries to Exclude** | `homepagePlexStreamsExclude` | Pick from the libraries of your Plex server, which plex.tv lists when the form opens (save the token and Plex Machine ID first). Stored as library keys, separated by commas, as in PHP |
 | Recent items › **Enable** / **Minimum Authentication** | `homepagePlexRecent` / `homepagePlexRecentAuth` | Recently added |
-| Recent items › **Libraries to Exclude** | `homepagePlexRecentExclude` | |
+| Recent items › **Libraries to Exclude** | `homepagePlexRecentExclude` | The same list |
 | Recent items › **Item Limit** | `homepageRecentLimit` | Most items of each kind (films, series, music); shared with Emby and Jellyfin |
 | Recent items › **Refresh Seconds** | `homepageRecentRefresh` | Shared with Emby and Jellyfin |
 | Media search › **Enable** / **Minimum Authentication** | `mediaSearch` / `mediaSearchAuth` | **Search My Media** in the top bar |
-| Media search › **Libraries to Exclude** | `homepagePlexSearchExclude` | Left out of the search |
+| Media search › **Libraries to Exclude** | `homepagePlexSearchExclude` | The same list. Left out of the search |
 | Media search › **Media Search Server** | `mediaSearchType` | `plex` (Emby is listed as not available, as in PHP) |
 | Playlists › **Enable** / **Minimum Authentication** | `homepagePlexPlaylist` / `homepagePlexPlaylistAuth` | Video playlists |
 | Options › **Plex Tab Name** | `plexTabName` | Your Organizr tab that shows Plex, by name or number. With **Plex Tab WAN URL** set too, the link of a poster opens in that tab |
@@ -315,10 +316,10 @@ At the end: [💤 Settings that do nothing yet](#-settings-that-do-nothing-yet) 
 | Connection › **Disable Certificate Check** / **Use Custom Certificate** | `tautulliDisableCertCheck` / `tautulliUseCustomCertificate` | |
 | Library stats › **Libraries** | `tautulliLibraries` | The library table |
 | Library stats › **Minimum Authentication** | `homepageTautulliLibraryAuth` | |
-| Library stats › **Libraries to Exclude** | `homepageTautulliLibraryStatsExclude` | Tautulli library IDs, separated by commas |
+| Library stats › **Libraries to Exclude** | `homepageTautulliLibraryStatsExclude` | Pick from the libraries of Tautulli, which it lists when the form opens (save the address and API key first). Stored as section ids, separated by commas |
 | Viewing stats › **Popular Movies**, **Popular TV**, **Top Movies**, **Top TV** | `tautulliPopularMovies`, `tautulliPopularTV`, `tautulliTopMovies`, `tautulliTopTV` | What is watched |
 | Viewing stats › **Minimum Authentication** | `homepageTautulliViewsAuth` | |
-| Viewing stats › **Libraries to Exclude** | `homepageTautulliViewingStatsExclude` | Tautulli library IDs, separated by commas |
+| Viewing stats › **Libraries to Exclude** | `homepageTautulliViewingStatsExclude` | The same list |
 | Other stats › **Top Users**, **Top Platforms** | `tautulliTopUsers`, `tautulliTopPlatforms` | Who watches, and on what |
 | Other stats › **Minimum Authentication** | `homepageTautulliMiscAuth` | |
 | Other stats › **Use Friendly Name** | `tautulliFriendlyName` | The friendly names that Tautulli has for users |
@@ -1161,6 +1162,40 @@ A chart whose entry is missing or incomplete shows the reason and no number. A c
 - The last test is always the newest one of the install, even when it's older than the time range.
 - Netronome's other data, such as the packet loss monitors and the agents, needs a login, so the item doesn't show it.
 - The item's tile in the Homepage Order and its card in the settings use the Speedtest Tracker picture.
+
+### 🌍 GeoMetrikks
+
+**Shows:** the stat cards of the Overview page of [GeoMetrikks](https://github.com/GilbN/geometrikks), an access-log and geo-location tracker, without its charts. There are seven sections, and each has its own switch. The first four are on by default: **Traffic Overview** (log records, geo event records, countries and malformed requests), **HTTP Status Codes** (2xx, 3xx, 4xx and 5xx, and unique IP addresses), **Performance & Bandwidth** (average and maximum request time, bandwidth and request size) and **Traffic Origin** (the share of Spamhaus DROP and hosting networks, and the top network). The last three are off by default: **Instances** (how many instances check in, and the warnings and critical ones), **Ingestion** (the status of log ingestion, the last record, pending records and failed batches) and **CrowdSec** (the active decisions). The numbers cover the window you pick. PHP Organizr has no such item.
+
+**You need:** GeoMetrikks' address and a **Read** API key. Make the key in GeoMetrikks under Settings › API keys. Organizr sends the key from the server, and it never reaches your browser or an error message.
+
+| Section › Label | Key | Notes |
+|---|---|---|
+| Enable › **Enable** / **Minimum Authentication** | `homepageGeoMetrikksEnabled` / `homepageGeoMetrikksAuth` | |
+| Connection › **URL** | `geoMetrikksURL` | Use the local address and port, or a local DNS name: `http://geometrikks:8000` |
+| Connection › **API Key** | `geoMetrikksApiKey` | A Read key. Organizr stores it sealed |
+| Connection › **Disable Certificate Check** / **Use Custom Certificate** | `geoMetrikksDisableCertCheck` / `geoMetrikksUseCustomCertificate` | |
+| Sections › **Traffic Overview** / **HTTP Status Codes** / **Performance & Bandwidth** / **Traffic Origin** | `homepageGeoMetrikksTraffic` / `homepageGeoMetrikksStatus` / `homepageGeoMetrikksPerformance` / `homepageGeoMetrikksOrigin` | All four are on by default |
+| Sections › **Instances** / **Ingestion** / **CrowdSec** | `homepageGeoMetrikksInstances` / `homepageGeoMetrikksIngestion` / `homepageGeoMetrikksCrowdsec` | All three are off by default. They need GeoMetrikks 0.24 or later |
+| Options › **Window** | `homepageGeoMetrikksWindow` | **Last Hour** (`1h`), **Last 24 Hours** (`24h`, the default), **Last 7 Days** (`7d`) or **Last 30 Days** (`30d`) |
+| Options › **Refresh Seconds** | `homepageGeoMetrikksRefresh` | Default 60,000 ms (1 minute) |
+| Options › **Title** / **Toggle Title** | `homepageGeoMetrikksHeader` / `homepageGeoMetrikksHeaderToggle` | |
+| Homepage Order | `homepageOrderGeoMetrikks` | |
+
+**Test:** **Test Connection** (`test/geometrikks`) asks GeoMetrikks about the key (`/api/v1/auth/connection`). On success it names the GeoMetrikks version and the key, for example `Connected to GeoMetrikks 0.27.0 with the read key "Read-Only"`, and adds the day the key expires when it has one. A key with write access reads "read and write". When authentication is turned off in GeoMetrikks, the test says so and that the key was not checked. If the test fails, it says why: no API key is set, GeoMetrikks can't be reached, it says the key has expired, it refused the key (wrong or revoked), it cannot check API keys right now, it did not allow the request (status 403), GeoMetrikks answered with another status, or the address doesn't answer as GeoMetrikks.
+
+**Good to know:**
+
+- Organizr asks GeoMetrikks only for the sections that are switched on. The three new sections use one more request (`/api/v1/integration/summary`), and Organizr sends it only when one of them is on. With all seven off, it sends no request and the card shows only its title and the window label.
+- A small arrow with a percentage shows how a number changed against the period before. It shows only when GeoMetrikks has an earlier period, so a new install shows none.
+- When the log format has no request times, the two timing cards show "N/A".
+- When GeoMetrikks has no ASN data for the window, Traffic Origin says "No ASN data". The Spamhaus DROP card shows only when GeoMetrikks sends a DROP count, which needs its DROP lists loaded.
+- Each part of the card answers on its own. When one request fails, only its sections show a note with the reason, and the other sections keep their numbers. The card shows one error line only when every request failed. If GeoMetrikks is down, the card shows an error line and the other items keep working.
+- The error line names the cause. With a URL but no key, the card still shows and says "No API key is set". Other texts are "GeoMetrikks says the API key has expired", "GeoMetrikks refused the API key (wrong or revoked)" and "GeoMetrikks cannot check API keys right now".
+- Instances shows how many instances check in (and which ones do not), the warnings and the critical ones. Ingestion shows the status, how long ago the last record came, the pending records and the failed batches, with a line for the log sources that are unavailable (GeoMetrikks counts missing log files as unavailable sources, so there is one count). CrowdSec shows the active decisions.
+- With GeoMetrikks older than 0.24, the three new sections say "Needs GeoMetrikks 0.24 or later", and the other sections keep working. When only the new sections are on, the card's error line says "Needs GeoMetrikks 0.24 or later" instead.
+- A new section that GeoMetrikks cannot give shows a note: "{Section} is turned off in GeoMetrikks", "Log ingestion is not running in this GeoMetrikks process", "CrowdSec has not started yet", "GeoMetrikks cannot reach its database", "GeoMetrikks cannot reach CrowdSec", "CrowdSec refused GeoMetrikks' credentials", "CrowdSec gave an answer GeoMetrikks cannot read", or "Not available".
+- Sizes under 1 KB show in bytes and times under 1 ms show in microseconds, as GeoMetrikks shows them.
 
 ### 📶 UniFi
 
