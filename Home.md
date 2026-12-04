@@ -32,7 +32,7 @@ New here? Read [Installation](installation), then [Reverse proxy](reverse-proxy)
 | Page | Contents |
 | --- | --- |
 | [🎬 Plex login](plex-login) | Let the people of your Plex server log in with their Plex account |
-| [🗝️ LDAP, FTP, Emby and Jellyfin login](login-services) | Check passwords against a server of yours |
+| [🗝️ LDAP, FTP, Emby, Jellyfin and Silo login](login-services) | Check passwords against a server of yours |
 | [🪪 OpenID Connect login](openid-connect) | Log in with Authentik, Keycloak, PocketID or Zitadel |
 | [📱 Second factor](second-factor) | A code from an authenticator app at the login |
 | [🔗 Single sign-on](single-sign-on) | Log in to Plex Web, Ombi, Seerr, Tautulli, Petio, Komga and Jellyfin with your Organizr login |
