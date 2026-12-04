@@ -35,7 +35,7 @@ New here? Read [Installation](installation), then [Reverse proxy](reverse-proxy)
 | [🗝️ LDAP, FTP, Emby and Jellyfin login](login-services) | Check passwords against a server of yours |
 | [🪪 OpenID Connect login](openid-connect) | Log in with Authentik, Keycloak, PocketID or Zitadel |
 | [📱 Second factor](second-factor) | A code from an authenticator app at the login |
-| [🔗 Single sign-on](single-sign-on) | Log in to Plex Web, Ombi, Overseerr, Tautulli, Petio, Komga and Jellyfin with your Organizr login |
+| [🔗 Single sign-on](single-sign-on) | Log in to Plex Web, Ombi, Seerr, Tautulli, Petio, Komga and Jellyfin with your Organizr login |
 | [🔒 Lock screen](lock-screen) | Lock your account on every device without logging out |
 
 ## 🌐 Proxies and the API
