@@ -180,6 +180,10 @@ A tab is an application in Organizr's menu, for example Sonarr. Here's how to ad
 4. Select **Test the tab**. Organizr tells you whether the page can show inside Organizr. If it can't, set **Opens** to **In a new window**, or see [A tab in a frame](reverse-proxy#-a-tab-in-a-frame).
 5. Select **Save**. The tab shows up in the menu.
 
+To change the order of the menu, drag a row of the table by its grip, the three dots at its left, to another place. From the keyboard, move to the grip with Tab and press the Up or Down arrow key. The new order is saved at once. **Settings › Tab Editor › Categories** orders the categories the same way.
+
+Point at the name of a tab in the table to see its address. A tab that belongs to a homepage item, such as Sonarr or Plex, has a small house button beside its name. It opens the settings of that homepage item.
+
 A tab with a full address is the simple way. A tab with only a path, such as `/sonarr/`, needs a matching location in your reverse proxy; see [Tabs](reverse-proxy#-tabs).
 
 ## 📁 The data folder
